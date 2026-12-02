@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# Environment & secrets
+.env
+.env.local
+
+# Runtime logs, PIDs & local user databases (keep folder structure via .gitkeep)
+*.log
+*.pid
+Centrale_Database/archivio_centrale.json
+Centrale_Database/archivio_centrale.db
+Centrale_Database/data/*
+!Centrale_Database/data/.gitkeep
+
+# Exports, builds & archives
+*.zip
+*.tar.gz
+*.pdf
+*.csv
+dist/
+build/
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Agent / Orchestrator artifacts
+.orchestrator/
+.agents/
+conductor/
+dashboard.html
+orchestrator.py

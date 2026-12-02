@@ -1,0 +1,46 @@
+{
+  "evento": {
+    "nome": "Congresso Medico Nazionale",
+    "data_inizio": "2026-11-15",
+    "data_fine": "2026-11-18",
+    "luogo": "Milano Convention Centre"
+  },
+  "logo_path": "config/logo.png",
+  "postazione_default": "Postazione 1",
+  "prodotti_interesse": [
+    "Cardiologia",
+    "Oncologia",
+    "Neurologia",
+    "Medicina Generale",
+    "Gastroenterologia"
+  ],
+  "fasce_orarie": [
+    {
+      "id": "m1",
+      "label": "Mattina 1 (08:30 - 10:30)"
+    },
+    {
+      "id": "m2",
+      "label": "Mattina 2 (10:30 - 13:00)"
+    },
+    {
+      "id": "p1",
+      "label": "Pomeriggio 1 (14:00 - 16:30)"
+    },
+    {
+      "id": "p2",
+      "label": "Pomeriggio 2 (16:30 - 19:00)"
+    }
+  ],
+  "giorni_settimana": [
+    "Lunedì",
+    "Martedì",
+    "Mercoledì",
+    "Giovedì",
+    "Venerdì",
+    "Sabato",
+    "Domenica"
+  ],
+  "titolare_trattamento": "Azienda Farmaceutica S.p.A.",
+  "informativa_privacy": "Ai sensi del Regolamento UE 2016/679 (GDPR) e della normativa italiana vigente in materia di protezione dei dati personali, i dati raccolti verranno trattati esclusivamente per ricontattare il medico per informazioni scientifiche, documentazione clinica e visite degli Informatori Scientifici del Farmaco (ISF). I dati saranno trattati con la massima riservatezza e non saranno ceduti a terzi. In qualsiasi momento e' possibile richiedere l'accesso, la rettifica o la cancellazione dei dati registrati."
+}

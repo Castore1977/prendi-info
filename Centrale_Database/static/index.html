@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prendi_info - Database Centrale & Backoffice</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="main-header">
+        <div class="header-left">
+            <div class="status-row">
+                <span id="central-conn-badge" class="badge-status">
+                    <span class="status-dot"></span> Archivio Centrale JSON Locale
+                </span>
+                <span id="central-db-pill" class="disk-file-badge" title="Database JSON locale nella cartella dell'applicazione">
+                    💾 DB attivo: <strong id="central-json-filename">archivio_centrale.json</strong>
+                </span>
+                <button type="button" id="btn-bind-central-json" class="btn-bind-file" style="display: none;">
+                    📂 Apri / Collega archivio_centrale.json
+                </button>
+            </div>
+            <h1 id="central-event-title">Database Centrale & Statistiche Congressi</h1>
+            <p id="central-event-subtitle" class="event-details">Consolidamento dati multi-postazione su file JSON locale, statistiche e fascicoli PDF</p>
+        </div>
+        <div class="header-right">
+            <div class="logo-frame">
+                <img id="company-logo" src="logo.png" alt="Logo Azienda">
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigazione Tab Moderna (Segmented Bar) -->
+    <nav class="tab-nav">
+        <div class="tab-nav-inner">
+            <button class="tab-btn active" data-target="tab-stats">📊 Dashboard & Statistiche</button>
+            <button class="tab-btn" data-target="tab-search">🔍 Ricerca & Consultazione</button>
+            <button class="tab-btn" data-target="tab-import">📥 Importa File JSON Stand</button>
+            <button class="tab-btn" data-target="tab-config">⚙️ Configurazione Master & Terminali</button>
+        </div>
+    </nav>
+
+    <div id="alert-banner" class="alert-banner" style="display: none;"></div>
+
+    <main class="main-content">
+        <!-- TAB 1: STATISTICHE & DIAGNOSTICA DB JSON -->
+        <section id="tab-stats" class="content-tab active">
+            <div class="stats-overview">
+                <div class="stat-card">
+                    <div class="stat-icon-box blue">📅</div>
+                    <div class="stat-info">
+                        <span class="stat-label">Eventi in Archivio</span>
+                        <span class="stat-value" id="stat-eventi">0</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon-box emerald">👨‍⚕️</div>
+                    <div class="stat-info">
+                        <span class="stat-label">Medici Totali Consolidati</span>
+                        <span class="stat-value" id="stat-medici">0</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon-box indigo">💾</div>
+                    <div class="stat-info">
+                        <span class="stat-label">Database File Locale</span>
+                        <span class="stat-file-name" id="stat-db-filename">archivio_centrale.json</span>
+                        <span class="stat-submeta" id="stat-db-created">Data creazione: in rilevamento...</span>
+                        <span class="stat-submeta" id="stat-db-lastsave">Salvataggio immediato su disco</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="analytics-grid">
+                <div class="card analytics-card">
+                    <div class="card-header">
+                        <h2>🏛️ Medici per Singolo Evento</h2>
+                        <span class="info-tip">Deduplicazione attiva</span>
+                    </div>
+                    <div id="eventi-breakdown" class="breakdown-list">
+                        <span class="text-muted">Nessun evento ancora registrato.</span>
+                    </div>
+                </div>
+
+                <div class="card analytics-card">
+                    <div class="card-header">
+                        <h2>🔬 Top Specializzazioni</h2>
+                    </div>
+                    <div id="spec-breakdown" class="bars-list">
+                        <span class="text-muted">Nessun dato disponibile.</span>
+                    </div>
+                </div>
+
+                <div class="card analytics-card">
+                    <div class="card-header">
+                        <h2>📍 Top Città / Province</h2>
+                    </div>
+                    <div id="citta-breakdown" class="bars-list">
+                        <span class="text-muted">Nessun dato disponibile.</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: CONSULTAZIONE & RICERCA -->
+        <section id="tab-search" class="content-tab">
+            <div class="card search-card">
+                <div class="card-header">
+                    <div>
+                        <h2>Archivio Consolidato Contatti Medici</h2>
+                        <p class="card-subtitle">Filtra, esporta per Excel o genera fascicoli PDF multipagina per gli informatori</p>
+                    </div>
+                    <div class="header-actions">
+                        <button id="btn-delete-selected" class="btn btn-danger" style="display: none;">
+                            🗑️ Elimina selezionati (<span id="selected-delete-count">0</span>)
+                        </button>
+                        <button id="btn-print-multi" class="btn btn-secondary">
+                            🖨️ Stampa Fascicolo PDF (<span id="selected-count">Tutti</span>)
+                        </button>
+                        <button id="btn-export-csv" class="btn btn-success">
+                            📊 Esporta CSV per Excel
+                        </button>
+                        <button id="btn-export-json-db" class="btn btn-outline">
+                            💾 Scarica DB JSON
+                        </button>
+                    </div>
+                </div>
+
+                <div class="filters-bar">
+                    <div class="filter-group flex-2">
+                        <input type="text" id="filter-search" placeholder="🔍 Cerca per cognome, nome, ospedale, email, cellulare...">
+                    </div>
+                    <div class="filter-group">
+                        <select id="filter-evento">
+                            <option value="">Tutti gli Eventi</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <input type="text" id="filter-spec" placeholder="🔬 Specializzazione...">
+                    </div>
+                    <div class="filter-group">
+                        <input type="text" id="filter-citta" placeholder="📍 Città...">
+                    </div>
+                    <button id="btn-reset-filters" class="btn btn-outline">↺ Resetta</button>
+                </div>
+
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 42px;"><input type="checkbox" id="select-all"></th>
+                                <th>Medico</th>
+                                <th>Ospedale / Struttura</th>
+                                <th>Specializzazione</th>
+                                <th>Città</th>
+                                <th>Recapiti</th>
+                                <th>Farmaci di Interesse</th>
+                                <th>Evento</th>
+                                <th>Data Inserimento</th>
+                                <th style="text-align: right;">Azioni</th>
+                            </tr>
+                        </thead>
+                        <tbody id="medici-tbody">
+                            <tr><td colspan="10" class="text-center text-muted">Caricamento archivio...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: IMPORTAZIONE JSON -->
+        <section id="tab-import" class="content-tab">
+            <div class="card import-card">
+                <div class="card-header">
+                    <div>
+                        <h2>📥 Importa File JSON dai Terminali Stand</h2>
+                        <p class="card-subtitle">I dati importati vengono consolidati e scritti immediatamente su <code>archivio_centrale.json</code></p>
+                    </div>
+                    <span class="info-tip">Supporta caricamento multiplo con deduplicazione intelligente</span>
+                </div>
+
+                <div class="upload-dropzone" id="dropzone">
+                    <input type="file" id="json-file-input" multiple accept=".json">
+                    <div class="dropzone-content">
+                        <div class="dropzone-icon">📂</div>
+                        <h3>Trascina qui i file <code>.json</code> delle postazioni stand</h3>
+                        <p>oppure <span class="highlight-link">clicca per selezionarli dal computer o dalla chiavetta USB</span></p>
+                        <div id="selected-files-list" class="selected-files"></div>
+                    </div>
+                </div>
+
+                <div class="import-actions">
+                    <button id="btn-import" class="btn btn-primary btn-lg" disabled>
+                        ⬆️ Avvia Consolidamento nel Database JSON
+                    </button>
+                </div>
+
+                <!-- Barra di esecuzione importazione -->
+                <div id="import-progress-container" class="import-progress-box" style="display: none;">
+                    <div class="import-progress-header">
+                        <span id="import-progress-status">Importazione contatti in corso...</span>
+                        <strong id="import-progress-percent">0%</strong>
+                    </div>
+                    <div class="import-progress-track">
+                        <div id="import-progress-bar" class="import-progress-fill" style="width: 0%;"></div>
+                    </div>
+                </div>
+
+                <!-- Riepilogo esito importazione (Nuovi, Aggiornati, Saltati e Totale) -->
+                <div id="import-summary-box" class="import-summary-box" style="display: none;">
+                    <div class="import-summary-title" id="import-summary-text">✅ Importazione completata</div>
+                    <div class="import-summary-stats">
+                        <div class="import-stat-pill imported">
+                            <span class="import-stat-num" id="import-count-nuovi">0</span>
+                            <span class="import-stat-lbl">Nuovi Contatti Importati</span>
+                        </div>
+                        <div class="import-stat-pill updated">
+                            <span class="import-stat-num" id="import-count-aggiornati">0</span>
+                            <span class="import-stat-lbl">Aggiornati (Arricchiti)</span>
+                        </div>
+                        <div class="import-stat-pill duplicates">
+                            <span class="import-stat-num" id="import-count-saltati">0</span>
+                            <span class="import-stat-lbl">Duplicati Bloccati / Saltati</span>
+                        </div>
+                        <div class="import-stat-pill total">
+                            <span class="import-stat-num" id="import-count-totale">0</span>
+                            <span class="import-stat-lbl">Totale Contatti Esaminati</span>
+                        </div>
+                    </div>
+
+                    <!-- Elenco dettagliato dei duplicati rilevati -->
+                    <div id="import-duplicates-box" class="import-duplicates-box" style="display: none; margin-top: 18px;">
+                        <h4 style="margin: 0 0 10px 0; font-size: 14.5px; font-weight: 700; color: var(--slate-800); display: flex; align-items: center; gap: 8px;">
+                            <span>🔍</span> Dettaglio Duplicati Rilevati e Azioni Eseguite
+                        </h4>
+                        <div style="max-height: 280px; overflow-y: auto; border: 1px solid var(--slate-200); border-radius: 8px;">
+                            <table class="table-duplicates">
+                                <thead>
+                                    <tr>
+                                        <th>Medico</th>
+                                        <th>Evento</th>
+                                        <th>Motivo Rilevamento</th>
+                                        <th style="text-align: center;">Azione</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="import-duplicates-table-body">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: CONFIGURAZIONE STAND & TERMINALI -->
+        <section id="tab-config" class="content-tab">
+            <div class="card config-card">
+                <div class="card-header">
+                    <div>
+                        <h2>⚙️ Configurazione Master per i Terminali Stand</h2>
+                        <p class="card-subtitle">Configura l'evento e il logo da distribuire a tutte le postazioni dello stand</p>
+                    </div>
+                    <div class="header-actions">
+                        <button id="btn-download-package" class="btn btn-primary">
+                            📦 Scarica Pacchetto Stand (.ZIP / Config)
+                        </button>
+                    </div>
+                </div>
+
+                <div class="instruction-box">
+                    <strong>Come allineare tutte le postazioni stand in 30 secondi:</strong>
+                    <ol>
+                        <li>Compila i dati dell'evento e carica il logo aziendale qui sotto, poi clicca su <strong>"Salva Configurazione Master"</strong>.</li>
+                        <li>Clicca su <strong>"Scarica Pacchetto Stand"</strong> per ottenere <code>config.json</code> e <code>config/logo.png</code>.</li>
+                        <li>Copia i file nella cartella <code>Postazione_Stand</code> di ogni computer: all'avvio useranno subito la configurazione e creeranno/riprenderanno automaticamente il proprio file <code>medici_db.json</code>!</li>
+                    </ol>
+                </div>
+
+                <form id="central-config-form" class="config-form">
+                    <div class="form-grid">
+                        <div class="form-group full-width">
+                            <label for="cfg-nome-evento">Nome Evento / Congresso Medico *</label>
+                            <input type="text" id="cfg-nome-evento" required placeholder="es. Congresso Nazionale di Cardiologia">
+                        </div>
+                        <div class="form-group">
+                            <label for="cfg-data-inizio">Data Inizio Evento</label>
+                            <input type="date" id="cfg-data-inizio">
+                        </div>
+                        <div class="form-group">
+                            <label for="cfg-data-fine">Data Fine Evento</label>
+                            <input type="date" id="cfg-data-fine">
+                        </div>
+                        <div class="form-group">
+                            <label for="cfg-luogo">Luogo / Sede Congresso</label>
+                            <input type="text" id="cfg-luogo" placeholder="es. Milano Convention Centre">
+                        </div>
+                        <div class="form-group">
+                            <label for="cfg-postazione">Nome Postazione Default</label>
+                            <input type="text" id="cfg-postazione" placeholder="es. Postazione 1">
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="cfg-prodotti">Prodotti / Farmaci di interesse (separati da virgola)</label>
+                            <input type="text" id="cfg-prodotti" placeholder="es. Farmaco A, Farmaco B, Farmaco C">
+                        </div>
+                        <div class="form-group full-width">
+                            <div class="label-row-between">
+                                <label for="cfg-privacy" style="margin-bottom: 0;">Testo Informativa Privacy Italiana (GDPR)</label>
+                                <button type="button" id="btn-reset-privacy" class="btn btn-outline btn-sm">↺ Ripristina Testo Predefinito</button>
+                            </div>
+                            <textarea id="cfg-privacy" rows="4"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="logo-config-section">
+                        <h3>Logo Aziendale (Posizionato in alto a destra)</h3>
+                        <p class="text-muted">Carica il logo ufficiale (.png o .jpg). Verrà ridimensionato automaticamente in modo proporzionale.</p>
+                        <div class="logo-upload-box">
+                            <input type="file" id="logo-file-input" accept="image/png, image/jpeg, image/svg+xml">
+                            <div class="logo-preview-box">
+                                <img id="logo-preview" src="logo.png" alt="Anteprima Logo">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-actions" style="margin-top: 22px;">
+                        <button type="submit" class="btn btn-success btn-lg">💾 Salva Configurazione Master</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <!-- MODAL CONSULTAZIONE E MODIFICA MEDICO -->
+    <div id="modal-medico-detail" class="modal-overlay" style="display: none;">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div>
+                    <h2 id="modal-medico-title">Scheda Medico</h2>
+                    <p class="modal-subtitle" id="modal-medico-subtitle">Caricamento dettagli...</p>
+                </div>
+                <button type="button" class="modal-close" id="btn-close-modal" aria-label="Chiudi">&times;</button>
+            </div>
+
+            <form id="form-edit-medico" class="modal-body">
+                <input type="hidden" id="edit-id">
+
+                <div class="modal-section">
+                    <h3 class="modal-section-title">👤 1. Dati Anagrafici & Professionali</h3>
+                    <div class="form-row-3">
+                        <div class="form-group">
+                            <label for="edit-titolo">Titolo</label>
+                            <select id="edit-titolo" class="form-control">
+                                <option value="Dott.">Dott.</option>
+                                <option value="Dott.ssa">Dott.ssa</option>
+                                <option value="Prof.">Prof.</option>
+                                <option value="Prof.ssa">Prof.ssa</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="edit-cognome">Cognome *</label>
+                            <input type="text" id="edit-cognome" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="edit-nome">Nome *</label>
+                            <input type="text" id="edit-nome" class="form-control" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label for="edit-ospedale">Ospedale / Struttura Sanitaria</label>
+                            <input type="text" id="edit-ospedale" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label for="edit-specializzazione">Specializzazione / Reparto</label>
+                            <input type="text" id="edit-specializzazione" class="form-control">
+                        </div>
+                    </div>
+
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label for="edit-citta">Città</label>
+                            <input type="text" id="edit-citta" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label for="edit-indirizzo">Indirizzo Struttura</label>
+                            <input type="text" id="edit-indirizzo" class="form-control">
+                        </div>
+                    </div>
+
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label for="edit-cellulare">Cellulare / Telefono *</label>
+                            <input type="text" id="edit-cellulare" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="edit-email">Email Professionale *</label>
+                            <input type="email" id="edit-email" class="form-control" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-section">
+                    <h3 class="modal-section-title">💊 2. Farmaci di Interesse & Note</h3>
+                    <div class="form-group">
+                        <label for="edit-prodotti">Farmaci / Prodotti di Interesse (separati da virgola)</label>
+                        <input type="text" id="edit-prodotti" class="form-control" placeholder="es. CardioPlus 50mg, Dermacare Ultra">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-note">Note Cliniche / Richieste Particolari per l'Informatore</label>
+                        <textarea id="edit-note" class="form-control" rows="2" placeholder="Annotazioni dell'incontro..."></textarea>
+                    </div>
+                </div>
+
+                <div class="modal-section">
+                    <h3 class="modal-section-title">📅 3. Disponibilità Settimanale al Ricontatto</h3>
+                    <p class="text-muted" style="margin-bottom: 8px;">Clicca sulle fasce orarie per attivarle o disattivarle:</p>
+                    <div id="modal-schedule-grid" class="modal-schedule-container">
+                        <!-- Popolato dinamicamente da app.js -->
+                    </div>
+                </div>
+
+                <div class="modal-section">
+                    <h3 class="modal-section-title">✍️ 4. Consenso Privacy & Firma Grafometrica</h3>
+                    <div class="privacy-signature-box">
+                        <div class="privacy-status-col">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="edit-privacy" checked>
+                                <span>Consenso privacy GDPR prestato</span>
+                            </label>
+                            <div class="meta-hint" id="edit-meta-provenienza">Postazione: - • Data Inserimento: -</div>
+                        </div>
+                        <div class="signature-preview-col" id="edit-signature-container">
+                            <span class="text-muted">Nessuna firma acquisita</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <div class="modal-footer-left">
+                        <button type="button" class="btn btn-outline" id="btn-modal-print-pdf">🖨️ Stampa PDF</button>
+                        <button type="button" class="btn btn-danger" id="btn-modal-delete">🗑️ Elimina Medico</button>
+                    </div>
+                    <div class="modal-footer-right">
+                        <button type="button" class="btn btn-outline" id="btn-modal-cancel">Annulla</button>
+                        <button type="submit" class="btn btn-primary" id="btn-modal-save">💾 Salva Modifiche</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <footer class="main-footer">
+        <p>Prendi_info v2.0 • Database Centrale Stand-Alone • Persistenza Immediata su File JSON Locale (<code>archivio_centrale.json</code>)</p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>

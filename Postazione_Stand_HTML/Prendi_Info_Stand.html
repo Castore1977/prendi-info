@@ -1,0 +1,2628 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prendi Info Stand V2 — Raccolta Contatti Medici</title>
+<style>
+  :root {
+    --primary: #0f4c81;
+    --primary-dark: #0a365c;
+    --primary-light: #e8f1fa;
+    --accent: #0d9488;
+    --accent-light: #e6f7f5;
+    --danger: #dc2626;
+    --danger-light: #fef2f2;
+    --warning: #d97706;
+    --warning-light: #fffbeb;
+    --success: #16a34a;
+    --success-light: #f0fdf4;
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --border: #cbd5e1;
+    --border-light: #e2e8f0;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --radius: 10px;
+    --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Header */
+  .app-header {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: #fff;
+    padding: 12px 18px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+    position: sticky;
+    top: 0;
+    z-index: 40;
+  }
+
+  .header-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .brand-block {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .brand-logo-wrap {
+    width: 48px;
+    height: 48px;
+    background: #fff;
+    border-radius: 8px;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+
+  .brand-logo-wrap img,
+  .brand-logo-wrap svg {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+
+  .brand-titles {
+    min-width: 0;
+  }
+
+  .brand-titles h1 {
+    margin: 0;
+    font-size: 1.08rem;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .brand-sub {
+    font-size: 0.8rem;
+    opacity: 0.9;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .sync-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    cursor: pointer;
+  }
+
+  .sync-pill.connected {
+    background: rgba(22, 163, 74, 0.25);
+    border-color: rgba(134, 239, 172, 0.65);
+  }
+
+  .sync-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #fbbf24;
+  }
+
+  .sync-pill.connected .sync-dot {
+    background: #4ade80;
+  }
+
+  /* Navigation Tabs */
+  .nav-bar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border-light);
+    padding: 0 18px;
+  }
+
+  .nav-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+  }
+
+  .tab-btn {
+    appearance: none;
+    background: transparent;
+    border: none;
+    border-bottom: 3px solid transparent;
+    padding: 13px 16px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 46px;
+  }
+
+  .tab-btn.active {
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+  }
+
+  .badge-count {
+    background: var(--primary-light);
+    color: var(--primary);
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+  }
+
+  .quick-io-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 6px 0;
+  }
+
+  /* Main Container */
+  .main-container {
+    max-width: 1120px;
+    margin: 16px auto 40px;
+    padding: 0 14px;
+  }
+
+  /* FS Banner */
+  .fs-banner {
+    background: var(--primary-light);
+    border: 1px solid #bfdbfe;
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .fs-banner-text {
+    font-size: 0.88rem;
+    color: var(--primary-dark);
+  }
+
+  .fs-banner-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* Unsaved physical file warning banner */
+  .unsaved-banner {
+    background: var(--danger-light);
+    border: 2px solid var(--danger);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .unsaved-banner-text {
+    font-size: 0.9rem;
+    color: #991b1b;
+    flex: 1 1 260px;
+  }
+
+  .unsaved-banner-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 18px;
+    margin-bottom: 16px;
+  }
+
+  .card-title {
+    margin: 0 0 14px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--primary-dark);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    border-bottom: 1px solid var(--border-light);
+    padding-bottom: 10px;
+  }
+
+  /* Edit mode banner */
+  .edit-banner {
+    background: var(--warning-light);
+    border: 1px solid #fcd34d;
+    color: #92400e;
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  /* Forms */
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 12px;
+  }
+
+  .col-12 { grid-column: span 12; }
+  .col-6 { grid-column: span 6; }
+  .col-4 { grid-column: span 4; }
+  .col-3 { grid-column: span 3; }
+
+  @media (max-width: 768px) {
+    .col-6, .col-4, .col-3 { grid-column: span 12; }
+  }
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .field-label {
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .req { color: var(--danger); }
+
+  input[type="text"],
+  input[type="email"],
+  input[type="tel"],
+  input[type="date"],
+  input[type="search"],
+  textarea,
+  select {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-family: inherit;
+    color: var(--text);
+    background: #fff;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+
+  textarea {
+    min-height: 82px;
+    resize: vertical;
+  }
+
+  input:focus, textarea:focus, select:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(15, 76, 129, 0.14);
+  }
+
+  input.invalid, textarea.invalid, .privacy-box.invalid {
+    border-color: var(--danger);
+    background: var(--danger-light);
+  }
+
+  /* Segmented Radio (Titolo) */
+  .segmented {
+    display: inline-flex;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--bg);
+    min-height: 44px;
+  }
+
+  .segmented label {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 16px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--text-muted);
+    user-select: none;
+  }
+
+  .segmented input {
+    display: none;
+  }
+
+  .segmented input:checked + span {
+    color: #fff;
+  }
+
+  .segmented label:has(input:checked) {
+    background: var(--primary);
+    color: #fff;
+  }
+
+  /* Chips / Pills */
+  .chips-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .chip-btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    padding: 9px 14px;
+    min-height: 42px;
+    border-radius: 999px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    user-select: none;
+  }
+
+  .chip-btn:hover {
+    border-color: var(--primary);
+  }
+
+  .chip-btn.selected {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    box-shadow: 0 2px 6px rgba(13, 148, 136, 0.25);
+  }
+
+  /* Schedule Grid */
+  .schedule-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .schedule-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(115px, 1fr));
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+
+  @media (max-width: 900px) {
+    .schedule-grid {
+      grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+    }
+  }
+
+  .day-col {
+    border: 1px solid var(--border-light);
+    border-radius: 8px;
+    overflow: hidden;
+    background: #f8fafc;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .day-header {
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    font-weight: 700;
+    font-size: 0.84rem;
+    padding: 9px 6px;
+    text-align: center;
+    border: none;
+    border-bottom: 1px solid #bfdbfe;
+    cursor: pointer;
+    user-select: none;
+    width: 100%;
+    min-height: 38px;
+  }
+
+  .day-header:hover {
+    background: #dbeafe;
+  }
+
+  .slot-btn {
+    appearance: none;
+    background: #fff;
+    border: none;
+    border-top: 1px solid var(--border-light);
+    padding: 8px 6px;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    cursor: pointer;
+    text-align: center;
+    min-height: 42px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.2;
+    transition: background 0.12s, color 0.12s;
+  }
+
+  .slot-btn strong {
+    font-size: 0.8rem;
+  }
+
+  .slot-btn span {
+    font-size: 0.7rem;
+    opacity: 0.85;
+  }
+
+  .slot-btn.selected {
+    background: var(--primary);
+    color: #fff;
+  }
+
+  /* Signature Canvas */
+  .signature-box {
+    border: 2px dashed var(--border);
+    border-radius: 10px;
+    background: #fff;
+    position: relative;
+    overflow: hidden;
+  }
+
+  #signature-canvas {
+    display: block;
+    width: 100%;
+    height: 180px;
+    touch-action: none;
+    cursor: crosshair;
+  }
+
+  .signature-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px;
+    background: #f8fafc;
+    border-top: 1px solid var(--border-light);
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  /* Privacy Box */
+  .privacy-box {
+    background: #f8fafc;
+    border: 1px solid var(--border-light);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+
+  .privacy-preview {
+    font-size: 0.84rem;
+    color: var(--text-muted);
+    margin: 0 0 10px;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .checkbox-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.92rem;
+  }
+
+  .checkbox-row input[type="checkbox"] {
+    width: 22px;
+    height: 22px;
+    margin-top: 1px;
+    accent-color: var(--primary);
+    flex-shrink: 0;
+  }
+
+  /* Buttons */
+  .btn {
+    appearance: none;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 10px 16px;
+    min-height: 44px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    transition: background 0.15s, border-color 0.15s, transform 0.05s;
+    text-decoration: none;
+  }
+
+  .btn:active { transform: translateY(1px); }
+
+  .btn-sm {
+    min-height: 36px;
+    padding: 6px 11px;
+    font-size: 0.82rem;
+  }
+
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); }
+
+  .btn-accent { background: var(--accent); color: #fff; }
+  .btn-accent:hover { background: #0f766e; }
+
+  .btn-outline {
+    background: #fff;
+    border-color: var(--border);
+    color: var(--text);
+  }
+  .btn-outline:hover { background: #f8fafc; border-color: var(--primary); color: var(--primary); }
+
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-danger:hover { background: #b91c1c; }
+
+  .btn-link {
+    background: transparent;
+    border: none;
+    color: var(--primary);
+    padding: 2px 4px;
+    min-height: auto;
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  .form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 16px;
+  }
+
+  /* Archive List */
+  .archive-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .archive-search {
+    flex: 1;
+    min-width: 240px;
+  }
+
+  .contact-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .contact-card {
+    border: 1px solid var(--border-light);
+    border-radius: 10px;
+    padding: 14px;
+    background: #fff;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .contact-main {
+    flex: 1;
+    min-width: 240px;
+  }
+
+  .contact-name {
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: var(--primary-dark);
+    margin: 0 0 4px;
+  }
+
+  .contact-meta {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+
+  .contact-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 6px;
+  }
+
+  .mini-tag {
+    background: var(--accent-light);
+    color: #0f766e;
+    font-size: 0.74rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .mini-tag.gray {
+    background: #f1f5f9;
+    color: var(--text-muted);
+  }
+
+  .contact-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 36px 16px;
+    color: var(--text-muted);
+  }
+
+  /* Settings Logo Preview */
+  .logo-settings-preview {
+    width: 140px;
+    height: 70px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px;
+    overflow: hidden;
+  }
+
+  .logo-settings-preview img,
+  .logo-settings-preview svg {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 100;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-dialog {
+    background: #fff;
+    border-radius: 12px;
+    max-width: 640px;
+    width: 100%;
+    max-height: 85vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.22);
+  }
+
+  .modal-header {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border-light);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: 700;
+    color: var(--primary-dark);
+  }
+
+  .modal-body {
+    padding: 18px;
+    overflow-y: auto;
+    font-size: 0.92rem;
+    white-space: pre-wrap;
+  }
+
+  .modal-footer {
+    padding: 12px 18px;
+    border-top: 1px solid var(--border-light);
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  /* Toast */
+  .toast-container {
+    position: fixed;
+    bottom: 18px;
+    right: 18px;
+    z-index: 120;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 360px;
+  }
+
+  .toast {
+    background: #0f172a;
+    color: #fff;
+    padding: 11px 15px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 500;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+    border-left: 4px solid var(--primary);
+  }
+
+  .toast.success { border-left-color: var(--success); }
+  .toast.error { border-left-color: var(--danger); }
+  .toast.warning { border-left-color: var(--warning); }
+
+  .hidden { display: none !important; }
+
+  /* Print Area (hidden on screen) */
+  #print-area {
+    display: none;
+  }
+
+  @page {
+    size: A4 portrait;
+    margin: 10mm;
+  }
+
+  @media print {
+    * {
+      print-color-adjust: exact !important;
+      -webkit-print-color-adjust: exact !important;
+    }
+
+    body {
+      background: #fff !important;
+      color: #000 !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+
+    #app-shell,
+    .toast-container,
+    .modal-backdrop {
+      display: none !important;
+    }
+
+    #print-area {
+      display: block !important;
+      width: 100%;
+      font-size: 9.5pt;
+      line-height: 1.35;
+    }
+
+    .p-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid #0f4c81;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+    }
+
+    .p-logo {
+      max-width: 130px;
+      max-height: 48px;
+      object-fit: contain;
+    }
+
+    .p-event-info {
+      text-align: right;
+    }
+
+    .p-event-info h2 {
+      margin: 0;
+      font-size: 13pt;
+      color: #0f4c81;
+    }
+
+    .p-event-info div {
+      font-size: 8.5pt;
+      color: #334155;
+    }
+
+    .p-section {
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+    }
+
+    .p-section-title {
+      font-size: 9pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #0f4c81;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 3px;
+      margin: 0 0 7px;
+    }
+
+    .p-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 12px;
+    }
+
+    .p-field {
+      font-size: 9pt;
+    }
+
+    .p-field-label {
+      font-weight: 700;
+      color: #334155;
+      font-size: 8pt;
+    }
+
+    .p-field-val {
+      border-bottom: 1px solid #94a3b8;
+      min-height: 16px;
+      padding: 1px 0 2px;
+    }
+
+    .p-products {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .p-prod-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border: 1px solid #94a3b8;
+      border-radius: 4px;
+      padding: 3px 8px;
+      font-size: 8.5pt;
+    }
+
+    .p-prod-item.checked {
+      background: #e6f7f5;
+      border-color: #0d9488;
+      font-weight: 700;
+    }
+
+    .p-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 8pt;
+    }
+
+    .p-table th, .p-table td {
+      border: 1px solid #94a3b8;
+      padding: 4px 5px;
+      text-align: center;
+    }
+
+    .p-table th {
+      background: #e8f1fa;
+      color: #0a365c;
+      font-weight: 700;
+    }
+
+    .p-table td.p-selected {
+      background: #0f4c81;
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .p-privacy {
+      font-size: 7.5pt;
+      color: #334155;
+      line-height: 1.28;
+      margin-bottom: 6px;
+    }
+
+    .p-sign-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin-top: 6px;
+    }
+
+    .p-sign-box {
+      width: 240px;
+      height: 74px;
+      border: 1px solid #64748b;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #fff;
+    }
+
+    .p-sign-box img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- Configurazione incorporata per funzionamento standalone e Self-Cloning -->
+<script id="embedded-config" type="application/json">
+{
+  "evento": {
+    "nome": "Congresso Medico Nazionale",
+    "data_inizio": "",
+    "data_fine": "",
+    "luogo": "Milano"
+  },
+  "evento_nome": "Congresso Medico Nazionale",
+  "evento_data_inizio": "",
+  "evento_data_fine": "",
+  "evento_luogo": "Milano",
+  "postazione_default": "Stand 1",
+  "prodotti_interesse": [
+    "Cardiologia",
+    "Oncologia",
+    "Neurologia",
+    "Medicina Generale",
+    "Gastroenterologia"
+  ],
+  "prodotti": [
+    "Cardiologia",
+    "Oncologia",
+    "Neurologia",
+    "Medicina Generale",
+    "Gastroenterologia"
+  ],
+  "titolare_privacy": "Azienda Farmaceutica S.p.A.",
+  "informativa_privacy": "Informativa ai sensi dell'art. 13 del Regolamento (UE) 2016/679 (GDPR). I dati personali e professionali raccolti presso lo stand saranno trattati dal Titolare del trattamento esclusivamente per finalità di informazione medico-scientifica, invio di materiale informativo e gestione dei contatti professionali richiesti. Il conferimento dei dati è facoltativo ma necessario per dare seguito alla richiesta. I dati saranno conservati per il tempo strettamente necessario alle finalità indicate e non saranno diffusi a terzi non autorizzati. L'interessato può esercitare in qualsiasi momento i diritti di accesso, rettifica, cancellazione e opposizione previsti dagli artt. 15-22 del GDPR contattando il Titolare.",
+  "testo_privacy": "Informativa ai sensi dell'art. 13 del Regolamento (UE) 2016/679 (GDPR). I dati personali e professionali raccolti presso lo stand saranno trattati dal Titolare del trattamento esclusivamente per finalità di informazione medico-scientifica, invio di materiale informativo e gestione dei contatti professionali richiesti. Il conferimento dei dati è facoltativo ma necessario per dare seguito alla richiesta. I dati saranno conservati per il tempo strettamente necessario alle finalità indicate e non saranno diffusi a terzi non autorizzati. L'interessato può esercitare in qualsiasi momento i diritti di accesso, rettifica, cancellazione e opposizione previsti dagli artt. 15-22 del GDPR contattando il Titolare.",
+  "logo_base64": ""
+}
+</script>
+
+<div id="app-shell">
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-block">
+        <div class="brand-logo-wrap" id="header-logo-wrap"></div>
+        <div class="brand-titles">
+          <h1 id="header-event-name">Congresso Medico Nazionale</h1>
+          <div class="brand-sub" id="header-event-sub">Milano · Postazione: Stand 1</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="sync-pill hidden" id="btn-header-sync" title="Gestisci file JSON sincronizzato">
+          <span class="sync-dot"></span>
+          <span id="header-sync-label">Nessun file collegato</span>
+        </button>
+        <button type="button" class="btn btn-sm btn-outline" id="btn-print-blank-top" style="background:rgba(255,255,255,0.95);">
+          🖨️ Modulo Bianco A4
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="nav-bar">
+    <div class="nav-inner">
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="form" role="tab">
+          📝 Nuovo Contatto
+        </button>
+        <button type="button" class="tab-btn" data-tab="archive" role="tab">
+          📋 Archivio <span class="badge-count" id="tab-archive-count">0</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="settings" role="tab">
+          ⚙️ Impostazioni
+        </button>
+      </div>
+      <div class="quick-io-bar">
+        <button type="button" class="btn btn-sm btn-outline" id="btn-import-json">📂 Apri / Unisci File JSON</button>
+        <button type="button" class="btn btn-sm btn-accent" id="btn-export-json">💾 Salva / Condividi JSON</button>
+        <input type="file" id="input-import-json" accept=".json,application/json" multiple class="hidden">
+      </div>
+    </div>
+  </nav>
+
+  <main class="main-container">
+    <!-- Banner avviso salvataggio obbligatorio su file fisico -->
+    <div id="unsaved-banner" class="unsaved-banner hidden" role="alert">
+      <div class="unsaved-banner-text" id="unsaved-banner-text">
+        <strong>⚠️ Dati non ancora salvati su file fisico!</strong> Se chiudi o ricarichi la pagina senza salvare, i contatti andranno persi.
+      </div>
+      <div class="unsaved-banner-actions">
+        <button type="button" class="btn btn-sm btn-danger" id="btn-unsaved-save">💾 Salva File JSON ora</button>
+      </div>
+    </div>
+
+    <!-- Banner File System Access API (solo Chrome/Edge desktop compatibili) -->
+    <div id="fs-banner" class="fs-banner hidden">
+      <div class="fs-banner-text">
+        <strong>Sincronizzazione automatica su disco disponibile:</strong> collega o crea un file <code>.json</code> nella tua cartella per salvare ogni modifica in tempo reale.
+      </div>
+      <div class="fs-banner-actions">
+        <button type="button" class="btn btn-sm btn-primary" id="btn-fs-open">Collega file .json esistente</button>
+        <button type="button" class="btn btn-sm btn-outline" id="btn-fs-create">Crea nuovo file .json</button>
+        <button type="button" class="btn btn-sm btn-outline" id="btn-fs-dismiss">Nascondi</button>
+      </div>
+    </div>
+
+    <!-- TAB 1: FORM CONTATTO -->
+    <section id="tab-form" class="tab-panel">
+      <div id="edit-mode-banner" class="edit-banner hidden">
+        <span id="edit-mode-text">Modifica contatto in corso</span>
+        <button type="button" class="btn btn-sm btn-outline" id="btn-cancel-edit">Annulla modifica</button>
+      </div>
+
+      <form id="contact-form" novalidate>
+        <div class="card">
+          <h2 class="card-title">1. Dati Anagrafici e Professionali</h2>
+          <div class="form-grid">
+            <div class="field-group col-3">
+              <span class="field-label">Titolo</span>
+              <div class="segmented">
+                <label><input type="radio" name="titolo" value="Dott." checked><span>Dott.</span></label>
+                <label><input type="radio" name="titolo" value="Dott.ssa"><span>Dott.ssa</span></label>
+              </div>
+            </div>
+            <div class="field-group col-4">
+              <label class="field-label" for="f-nome">Nome <span class="req">*</span></label>
+              <input type="text" id="f-nome" required autocomplete="given-name" placeholder="es. Mario">
+            </div>
+            <div class="field-group col-5" style="grid-column: span 5;">
+              <label class="field-label" for="f-cognome">Cognome <span class="req">*</span></label>
+              <input type="text" id="f-cognome" required autocomplete="family-name" placeholder="es. Rossi">
+            </div>
+            <div class="field-group col-6">
+              <label class="field-label" for="f-ospedale">Ospedale / Struttura / Studio</label>
+              <input type="text" id="f-ospedale" placeholder="es. Ospedale San Raffaele">
+            </div>
+            <div class="field-group col-3">
+              <label class="field-label" for="f-specializzazione">Specializzazione</label>
+              <input type="text" id="f-specializzazione" placeholder="es. Cardiologia">
+            </div>
+            <div class="field-group col-3">
+              <label class="field-label" for="f-citta">Città</label>
+              <input type="text" id="f-citta" placeholder="es. Milano">
+            </div>
+            <div class="field-group col-4">
+              <label class="field-label" for="f-cellulare">Cellulare</label>
+              <input type="tel" id="f-cellulare" autocomplete="tel" placeholder="es. +39 333 1234567">
+            </div>
+            <div class="field-group col-5" style="grid-column: span 5;">
+              <label class="field-label" for="f-email">Email</label>
+              <input type="email" id="f-email" autocomplete="email" placeholder="es. mario.rossi@ospedale.it">
+            </div>
+            <div class="field-group col-3">
+              <label class="field-label" for="f-postazione">Postazione</label>
+              <input type="text" id="f-postazione" placeholder="Stand 1">
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">2. Prodotti / Aree di Interesse (1-click)</h2>
+          <div id="products-chips" class="chips-wrap"></div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">3. Preferenze Orari di Contatto</h2>
+          <div class="schedule-toolbar">
+            <span style="font-size:0.84rem;color:var(--text-muted);">Clicca sul nome del giorno per selezionare/deselezionare tutte le 4 fasce della giornata.</span>
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="btn btn-sm btn-outline" id="btn-sched-all">Seleziona Tutto</button>
+              <button type="button" class="btn btn-sm btn-outline" id="btn-sched-clear">Pulisci Orari</button>
+            </div>
+          </div>
+          <div id="schedule-grid" class="schedule-grid"></div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">4. Note, Consenso Privacy e Firma</h2>
+          <div class="form-grid">
+            <div class="field-group col-12">
+              <label class="field-label" for="f-note">Note aggiuntive</label>
+              <textarea id="f-note" placeholder="Annotazioni sull'incontro, richieste specifiche..."></textarea>
+            </div>
+
+            <div class="field-group col-12">
+              <span class="field-label">Informativa Privacy GDPR <span class="req">*</span></span>
+              <div class="privacy-box">
+                <p class="privacy-preview" id="form-privacy-preview"></p>
+                <div style="margin-bottom:10px;">
+                  <button type="button" class="btn-link" id="btn-open-privacy-modal">Leggi informativa completa</button>
+                </div>
+                <label class="checkbox-row">
+                  <input type="checkbox" id="f-privacy" required>
+                  <span>Dichiaro di aver letto l'informativa e accetto il trattamento dei dati personali (obbligatorio).</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="field-group col-12">
+              <span class="field-label">Firma del Medico (Touch / Stilo / Mouse)</span>
+              <div class="signature-box">
+                <canvas id="signature-canvas"></canvas>
+                <div class="signature-footer">
+                  <span id="signature-status">Nessuna firma acquisita</span>
+                  <button type="button" class="btn btn-sm btn-outline" id="btn-clear-signature">Pulisci Firma</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn btn-outline" id="btn-reset-form">Pulisci Modulo</button>
+            <button type="button" class="btn btn-outline" id="btn-save-and-print">💾 Salva e Stampa A4</button>
+            <button type="submit" class="btn btn-primary" id="btn-save-contact">💾 Salva Contatto</button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- TAB 2: ARCHIVIO -->
+    <section id="tab-archive" class="tab-panel hidden">
+      <div class="card">
+        <div class="archive-toolbar">
+          <div class="archive-search">
+            <input type="search" id="archive-search-input" placeholder="Cerca per nome, cognome, ospedale, città, specializzazione, email, prodotti...">
+          </div>
+          <div style="font-size:0.88rem;font-weight:600;color:var(--text-muted);" id="archive-stats">0 contatti</div>
+        </div>
+        <div id="archive-list" class="contact-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: IMPOSTAZIONI -->
+    <section id="tab-settings" class="tab-panel hidden">
+      <div class="card">
+        <h2 class="card-title">Configurazione Evento &amp; Stand</h2>
+        <div class="form-grid">
+          <div class="field-group col-6">
+            <label class="field-label" for="s-evento-nome">Nome Evento</label>
+            <input type="text" id="s-evento-nome">
+          </div>
+          <div class="field-group col-6">
+            <label class="field-label" for="s-evento-luogo">Luogo Evento</label>
+            <input type="text" id="s-evento-luogo">
+          </div>
+          <div class="field-group col-4">
+            <label class="field-label" for="s-data-inizio">Data Inizio</label>
+            <input type="date" id="s-data-inizio">
+          </div>
+          <div class="field-group col-4">
+            <label class="field-label" for="s-data-fine">Data Fine</label>
+            <input type="date" id="s-data-fine">
+          </div>
+          <div class="field-group col-4">
+            <label class="field-label" for="s-postazione-default">Postazione di Default</label>
+            <input type="text" id="s-postazione-default">
+          </div>
+          <div class="field-group col-12">
+            <label class="field-label" for="s-prodotti">Prodotti / Farmaci di interesse (separati da virgola)</label>
+            <input type="text" id="s-prodotti" placeholder="Cardiologia, Oncologia, Neurologia...">
+          </div>
+          <div class="field-group col-6">
+            <label class="field-label" for="s-titolare-privacy">Titolare del Trattamento</label>
+            <input type="text" id="s-titolare-privacy">
+          </div>
+          <div class="field-group col-6">
+            <span class="field-label">Logo Aziendale</span>
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+              <div class="logo-settings-preview" id="settings-logo-preview"></div>
+              <div style="display:flex;flex-direction:column;gap:6px;">
+                <input type="file" id="s-logo-file" accept="image/*" style="min-height:auto;padding:6px;">
+                <button type="button" class="btn btn-sm btn-outline" id="btn-remove-logo">Rimuovi Logo (usa default SVG)</button>
+              </div>
+            </div>
+          </div>
+          <div class="field-group col-12">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <label class="field-label" for="s-testo-privacy">Testo Informativa Privacy GDPR</label>
+              <button type="button" class="btn-link" id="btn-restore-privacy">Ripristina Testo Default</button>
+            </div>
+            <textarea id="s-testo-privacy" rows="5"></textarea>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-accent" id="btn-export-html">📦 Esporta HTML Pre-configurato</button>
+          <button type="button" class="btn btn-primary" id="btn-save-settings">💾 Salva Impostazioni</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Modale Privacy Completa -->
+<div id="privacy-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <span>Informativa sul Trattamento dei Dati Personali (GDPR)</span>
+      <button type="button" class="btn btn-sm btn-outline" id="btn-close-privacy-modal">✕</button>
+    </div>
+    <div class="modal-body" id="privacy-modal-body"></div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-primary" id="btn-accept-privacy-modal">Ho letto, chiudi</button>
+    </div>
+  </div>
+</div>
+
+<!-- Area dedicata esclusivamente alla stampa A4 -->
+<div id="print-area"></div>
+
+<!-- Toast notifications -->
+<div id="toast-container" class="toast-container"></div>
+
+<script>
+(function() {
+  'use strict';
+
+  const STORAGE_CFG_KEY = 'prendi_info_v2_config';
+  const STORAGE_DRAFT_KEY = 'prendi_info_v2_draft';
+  const FS_DISMISSED_KEY = 'prendi_info_v2_fs_dismissed';
+
+  const DAYS = ['Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato', 'Domenica'];
+  const SLOTS = [
+    { key: 'm1', label: 'Mattina 1', time: '08:30 - 10:30' },
+    { key: 'm2', label: 'Mattina 2', time: '10:30 - 13:00' },
+    { key: 'p1', label: 'Pomeriggio 1', time: '14:00 - 16:30' },
+    { key: 'p2', label: 'Pomeriggio 2', time: '16:30 - 19:00' }
+  ];
+
+  const DEFAULT_SVG_LOGO = `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Stand Medico">
+    <rect width="64" height="64" rx="14" fill="#0f4c81"/>
+    <path d="M27 14h10v13h13v10H37v13H27V37H14V27h13V14z" fill="#ffffff"/>
+    <circle cx="49" cy="15" r="5" fill="#0d9488"/>
+  </svg>`;
+
+  const DEFAULT_PRIVACY_TEXT = "Informativa ai sensi dell'art. 13 del Regolamento (UE) 2016/679 (GDPR). I dati personali e professionali raccolti presso lo stand saranno trattati dal Titolare del trattamento esclusivamente per finalità di informazione medico-scientifica, invio di materiale informativo e gestione dei contatti professionali richiesti. Il conferimento dei dati è facoltativo ma necessario per dare seguito alla richiesta. I dati saranno conservati per il tempo strettamente necessario alle finalità indicate e non saranno diffusi a terzi non autorizzati. L'interessato può esercitare in qualsiasi momento i diritti di accesso, rettifica, cancellazione e opposizione previsti dagli artt. 15-22 del GDPR contattando il Titolare.";
+
+  // Stato applicativo (i contatti vivono in RAM finché non vengono salvati su file fisico)
+  let config = null;
+  let records = [];
+  let unsavedCount = 0;
+  let selectedProducts = new Set();
+  let selectedSlots = new Set();
+  let editingRecordId = null;
+  let editingOriginalTimestamp = null;
+  let fileHandle = null;
+  let pendingLogoBase64 = null;
+
+  // Stato canvas firma
+  let signCanvas = null;
+  let signCtx = null;
+  let isDrawing = false;
+  let hasSignature = false;
+  let loadedSignatureDataUrl = null;
+
+  // --- Utility ---
+  function uuidV4() {
+    if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+      return crypto.randomUUID();
+    }
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+      const r = Math.random() * 16 | 0;
+      const v = c === 'x' ? r : (r & 0x3 | 0x8);
+      return v.toString(16);
+    });
+  }
+
+  function formatDateTime(d) {
+    const dt = d || new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())} ${pad(dt.getHours())}:${pad(dt.getMinutes())}:${pad(dt.getSeconds())}`;
+  }
+
+  function escapeHtml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function sanitizeFilename(str) {
+    return String(str || 'Evento')
+      .trim()
+      .replace(/[^a-zA-Z0-9_-]+/g, '_')
+      .replace(/^_+|_+$/g, '') || 'Evento';
+  }
+
+  function showToast(msg, type = 'info') {
+    const container = document.getElementById('toast-container');
+    const el = document.createElement('div');
+    el.className = `toast ${type}`;
+    el.textContent = msg;
+    container.appendChild(el);
+    setTimeout(() => {
+      el.remove();
+    }, 3600);
+  }
+
+  // --- Configurazione ---
+  function readEmbeddedConfig() {
+    const el = document.getElementById('embedded-config');
+    try {
+      return JSON.parse(el.textContent);
+    } catch (e) {
+      return {
+        evento_nome: 'Congresso Medico',
+        evento_data_inizio: '',
+        evento_data_fine: '',
+        evento_luogo: '',
+        postazione_default: 'Stand 1',
+        prodotti: ['Cardiologia', 'Oncologia', 'Neurologia', 'Medicina Generale', 'Gastroenterologia'],
+        titolare_privacy: 'Azienda Farmaceutica S.p.A.',
+        testo_privacy: DEFAULT_PRIVACY_TEXT,
+        logo_base64: ''
+      };
+    }
+  }
+
+  function loadConfig() {
+    const embedded = readEmbeddedConfig();
+    try {
+      const saved = localStorage.getItem(STORAGE_CFG_KEY);
+      if (saved) {
+        config = Object.assign({}, embedded, JSON.parse(saved));
+      } else {
+        config = embedded;
+      }
+    } catch (e) {
+      config = embedded;
+    }
+    if (config.evento && typeof config.evento === 'object') {
+      if (!config.evento_nome && config.evento.nome) config.evento_nome = config.evento.nome;
+      if (!config.evento_data_inizio && config.evento.data_inizio) config.evento_data_inizio = config.evento.data_inizio;
+      if (!config.evento_data_fine && config.evento.data_fine) config.evento_data_fine = config.evento.data_fine;
+      if (!config.evento_luogo && config.evento.luogo) config.evento_luogo = config.evento.luogo;
+    }
+    if ((!Array.isArray(config.prodotti) || config.prodotti.length === 0) && Array.isArray(config.prodotti_interesse)) {
+      config.prodotti = config.prodotti_interesse;
+    }
+    if (!Array.isArray(config.prodotti) || config.prodotti.length === 0) {
+      config.prodotti = ['Cardiologia', 'Oncologia', 'Neurologia', 'Medicina Generale', 'Gastroenterologia'];
+    }
+    config.prodotti_interesse = config.prodotti;
+    if (!config.testo_privacy && config.informativa_privacy) {
+      config.testo_privacy = config.informativa_privacy;
+    }
+    config.informativa_privacy = config.testo_privacy || DEFAULT_PRIVACY_TEXT;
+    config.evento = {
+      nome: config.evento_nome || '',
+      data_inizio: config.evento_data_inizio || '',
+      data_fine: config.evento_data_fine || '',
+      luogo: config.evento_luogo || ''
+    };
+    pendingLogoBase64 = config.logo_base64 || '';
+  }
+
+  function safeStorageGet(key) {
+    try {
+      return localStorage.getItem(key);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function safeStorageSet(key, value) {
+    try {
+      localStorage.setItem(key, value);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function safeStorageRemove(key) {
+    try {
+      localStorage.removeItem(key);
+    } catch (e) {
+      // Ignora su contesti senza storage (es. QuickLook iOS)
+    }
+  }
+
+  function saveConfigToLocalStorage() {
+    if (!safeStorageSet(STORAGE_CFG_KEY, JSON.stringify(config))) {
+      showToast('Impossibile salvare impostazioni nella memoria del browser', 'warning');
+    }
+  }
+
+  // --- Bozza temporanea in memoria browser (solo dati in corso di digitazione) ---
+  function saveDraftToLocalStorage() {
+    if (editingRecordId) return;
+    const draft = {
+      titolo: document.querySelector('input[name="titolo"]:checked')?.value || 'Dott.',
+      nome: document.getElementById('f-nome').value,
+      cognome: document.getElementById('f-cognome').value,
+      ospedale: document.getElementById('f-ospedale').value,
+      specializzazione: document.getElementById('f-specializzazione').value,
+      citta: document.getElementById('f-citta').value,
+      cellulare: document.getElementById('f-cellulare').value,
+      email: document.getElementById('f-email').value,
+      postazione: document.getElementById('f-postazione').value,
+      note: document.getElementById('f-note').value,
+      privacy_accettata: document.getElementById('f-privacy').checked,
+      prodotti_interesse: Array.from(selectedProducts),
+      orari_contatto: Array.from(selectedSlots),
+      firma_base64: hasSignature && signCanvas ? signCanvas.toDataURL('image/png') : null
+    };
+    const hasAnyContent = Boolean(
+      draft.nome.trim() || draft.cognome.trim() || draft.ospedale.trim() ||
+      draft.specializzazione.trim() || draft.citta.trim() || draft.cellulare.trim() ||
+      draft.email.trim() || draft.note.trim() || draft.privacy_accettata ||
+      draft.prodotti_interesse.length > 0 || draft.orari_contatto.length > 0 || draft.firma_base64
+    );
+    if (hasAnyContent) {
+      safeStorageSet(STORAGE_DRAFT_KEY, JSON.stringify(draft));
+    } else {
+      safeStorageRemove(STORAGE_DRAFT_KEY);
+    }
+  }
+
+  function clearDraftFromLocalStorage() {
+    safeStorageRemove(STORAGE_DRAFT_KEY);
+  }
+
+  function loadDraftFromLocalStorage() {
+    const raw = safeStorageGet(STORAGE_DRAFT_KEY);
+    if (!raw) return;
+    try {
+      const draft = JSON.parse(raw);
+      if (!draft || typeof draft !== 'object') return;
+      const titoloVal = draft.titolo === 'Dott.ssa' ? 'Dott.ssa' : 'Dott.';
+      const radio = document.querySelector(`input[name="titolo"][value="${titoloVal}"]`);
+      if (radio) radio.checked = true;
+      document.getElementById('f-nome').value = draft.nome || '';
+      document.getElementById('f-cognome').value = draft.cognome || '';
+      document.getElementById('f-ospedale').value = draft.ospedale || '';
+      document.getElementById('f-specializzazione').value = draft.specializzazione || '';
+      document.getElementById('f-citta').value = draft.citta || '';
+      document.getElementById('f-cellulare').value = draft.cellulare || '';
+      document.getElementById('f-email').value = draft.email || '';
+      if (draft.postazione) document.getElementById('f-postazione').value = draft.postazione;
+      document.getElementById('f-note').value = draft.note || '';
+      document.getElementById('f-privacy').checked = Boolean(draft.privacy_accettata);
+
+      selectedProducts = new Set(Array.isArray(draft.prodotti_interesse) ? draft.prodotti_interesse : []);
+      selectedSlots = new Set(Array.isArray(draft.orari_contatto) ? draft.orari_contatto : []);
+      renderProductChips();
+      updateScheduleButtons();
+
+      if (draft.firma_base64) {
+        loadSignatureDataUrl(draft.firma_base64);
+      }
+      showToast('Ripristinata bozza in corso di compilazione', 'info');
+    } catch (e) {
+      clearDraftFromLocalStorage();
+    }
+  }
+
+  // --- Tracciamento salvataggio obbligatorio su file fisico ---
+  function updateUnsavedUI() {
+    const banner = document.getElementById('unsaved-banner');
+    const textEl = document.getElementById('unsaved-banner-text');
+    if (!banner || !textEl) return;
+
+    if (unsavedCount > 0 && !fileHandle) {
+      const label = unsavedCount === 1
+        ? '1 contatto NON ancora salvato'
+        : `${unsavedCount} contatti NON ancora salvati`;
+      textEl.innerHTML = `<strong>⚠️ Attenzione: ${label} su file fisico!</strong> Se chiudi o ricarichi la pagina senza salvare il file JSON, i dati andranno persi.`;
+      banner.classList.remove('hidden');
+    } else {
+      banner.classList.add('hidden');
+    }
+  }
+
+  function markUnsaved(delta = 1) {
+    if (fileHandle) return;
+    unsavedCount = Math.max(0, unsavedCount + delta);
+    updateUnsavedUI();
+  }
+
+  function markAllSaved() {
+    unsavedCount = 0;
+    updateUnsavedUI();
+  }
+
+  // --- Payload Export & Merge ---
+  function buildExportPayload() {
+    return {
+      evento: {
+        nome: config.evento_nome || '',
+        data_inizio: config.evento_data_inizio || '',
+        data_fine: config.evento_data_fine || '',
+        luogo: config.evento_luogo || ''
+      },
+      versione_export: '2.0',
+      data_export: formatDateTime(new Date()),
+      records: records
+    };
+  }
+
+  function normalizeImportedRecord(r) {
+    return {
+      id: r.id || uuidV4(),
+      titolo: r.titolo === 'Dott.ssa' ? 'Dott.ssa' : 'Dott.',
+      nome: String(r.nome || '').trim(),
+      cognome: String(r.cognome || '').trim(),
+      ospedale: String(r.ospedale || '').trim(),
+      specializzazione: String(r.specializzazione || '').trim(),
+      citta: String(r.citta || '').trim(),
+      cellulare: String(r.cellulare || '').trim(),
+      email: String(r.email || '').trim(),
+      prodotti_interesse: Array.isArray(r.prodotti_interesse) ? r.prodotti_interesse : [],
+      orari_contatto: Array.isArray(r.orari_contatto) ? r.orari_contatto : [],
+      note: String(r.note || '').trim(),
+      postazione: String(r.postazione || config.postazione_default || '').trim(),
+      privacy_accettata: Boolean(r.privacy_accettata),
+      data_ora_inserimento: r.data_ora_inserimento || formatDateTime(new Date()),
+      firma_base64: r.firma_base64 || null,
+      evento_nome: r.evento_nome || config.evento_nome || '',
+      evento_luogo: r.evento_luogo || config.evento_luogo || ''
+    };
+  }
+
+  async function mergeRecords(incomingList) {
+    if (!Array.isArray(incomingList)) return 0;
+    const existingIds = new Set(records.map(r => r.id));
+    const existingEmails = new Set(records.map(r => (r.email || '').trim().toLowerCase()).filter(Boolean));
+    const existingPhones = new Set(records.map(r => (r.cellulare || '').replace(/\s+/g, '')).filter(Boolean));
+
+    let added = 0;
+    for (const raw of incomingList) {
+      const rec = normalizeImportedRecord(raw);
+      if (!rec.nome && !rec.cognome) continue;
+      const mail = rec.email.toLowerCase();
+      const phone = rec.cellulare.replace(/\s+/g, '');
+      if (existingIds.has(rec.id)) continue;
+      if (mail && existingEmails.has(mail)) continue;
+      if (phone && existingPhones.has(phone)) continue;
+
+      records.push(rec);
+      existingIds.add(rec.id);
+      if (mail) existingEmails.add(mail);
+      if (phone) existingPhones.add(phone);
+      added++;
+    }
+    records.sort((a, b) => (b.data_ora_inserimento || '').localeCompare(a.data_ora_inserimento || ''));
+    return added;
+  }
+
+  // --- File System Access API (Chrome / Edge PC) ---
+  function supportsFileSystemAccess() {
+    return typeof window.showOpenFilePicker === 'function' && typeof window.showSaveFilePicker === 'function';
+  }
+
+  function updateSyncUI() {
+    const pill = document.getElementById('btn-header-sync');
+    const label = document.getElementById('header-sync-label');
+    const banner = document.getElementById('fs-banner');
+
+    if (!supportsFileSystemAccess()) {
+      pill.classList.add('hidden');
+      banner.classList.add('hidden');
+      return;
+    }
+
+    pill.classList.remove('hidden');
+    if (fileHandle) {
+      pill.classList.add('connected');
+      label.textContent = `Auto-Sync: ${fileHandle.name}`;
+      banner.classList.add('hidden');
+    } else {
+      pill.classList.remove('connected');
+      label.textContent = 'Collega file .json';
+      if (safeStorageGet(FS_DISMISSED_KEY) !== '1') {
+        banner.classList.remove('hidden');
+      }
+    }
+    updateUnsavedUI();
+  }
+
+  async function syncToConnectedFile() {
+    if (!fileHandle) return;
+    try {
+      const writable = await fileHandle.createWritable();
+      await writable.write(JSON.stringify(buildExportPayload(), null, 2));
+      await writable.close();
+      const label = document.getElementById('header-sync-label');
+      label.textContent = `Sincronizzato: ${fileHandle.name}`;
+      markAllSaved();
+    } catch (e) {
+      showToast('Errore scrittura auto-sync su file: ' + e.message, 'error');
+    }
+  }
+
+  async function connectExistingFile() {
+    try {
+      const [handle] = await window.showOpenFilePicker({
+        types: [{ description: 'File JSON', accept: { 'application/json': ['.json'] } }],
+        multiple: false
+      });
+      const file = await handle.getFile();
+      const text = await file.text();
+      let added = 0;
+      if (text.trim()) {
+        const parsed = JSON.parse(text);
+        const list = Array.isArray(parsed) ? parsed : (parsed.records || []);
+        added = await mergeRecords(list);
+      }
+      fileHandle = handle;
+      await syncToConnectedFile();
+      updateSyncUI();
+      renderArchive();
+      updateCounters();
+      showToast(`File "${handle.name}" collegato (${added} nuovi contatti caricati)`, 'success');
+    } catch (e) {
+      if (e.name !== 'AbortError') {
+        showToast('Impossibile aprire il file JSON: ' + e.message, 'error');
+      }
+    }
+  }
+
+  async function createNewSyncFile() {
+    try {
+      const suggested = `Prendi_Info_${sanitizeFilename(config.evento_nome)}.json`;
+      const handle = await window.showSaveFilePicker({
+        suggestedName: suggested,
+        types: [{ description: 'File JSON', accept: { 'application/json': ['.json'] } }]
+      });
+      fileHandle = handle;
+      await syncToConnectedFile();
+      updateSyncUI();
+      showToast(`File "${handle.name}" creato e sincronizzato`, 'success');
+    } catch (e) {
+      if (e.name !== 'AbortError') {
+        showToast('Impossibile creare il file JSON: ' + e.message, 'error');
+      }
+    }
+  }
+
+  // --- UI Rendering ---
+  function renderLogoHtml(logoBase64) {
+    if (logoBase64 && logoBase64.startsWith('data:image/')) {
+      return `<img src="${logoBase64}" alt="Logo Aziendale">`;
+    }
+    return DEFAULT_SVG_LOGO;
+  }
+
+  function applyConfigToUI() {
+    document.getElementById('header-logo-wrap').innerHTML = renderLogoHtml(config.logo_base64);
+    document.getElementById('header-event-name').textContent = config.evento_nome || 'Evento Stand';
+    const subParts = [];
+    if (config.evento_luogo) subParts.push(config.evento_luogo);
+    if (config.postazione_default) subParts.push(`Postazione: ${config.postazione_default}`);
+    document.getElementById('header-event-sub').textContent = subParts.join(' · ') || 'Raccolta Dati Stand';
+
+    if (!editingRecordId) {
+      const postInput = document.getElementById('f-postazione');
+      if (!postInput.value.trim()) {
+        postInput.value = config.postazione_default || '';
+      }
+    }
+
+    const fullPrivacy = `${config.titolare_privacy ? 'Titolare: ' + config.titolare_privacy + '.\n\n' : ''}${config.testo_privacy || DEFAULT_PRIVACY_TEXT}`;
+    document.getElementById('form-privacy-preview').textContent = fullPrivacy;
+    document.getElementById('privacy-modal-body').textContent = fullPrivacy;
+
+    renderProductChips();
+    fillSettingsForm();
+  }
+
+  function renderProductChips() {
+    const wrap = document.getElementById('products-chips');
+    wrap.innerHTML = '';
+    config.prodotti.forEach(prod => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chip-btn' + (selectedProducts.has(prod) ? ' selected' : '');
+      btn.textContent = prod;
+      btn.addEventListener('click', () => {
+        if (selectedProducts.has(prod)) {
+          selectedProducts.delete(prod);
+          btn.classList.remove('selected');
+        } else {
+          selectedProducts.add(prod);
+          btn.classList.add('selected');
+        }
+      });
+      wrap.appendChild(btn);
+    });
+  }
+
+  function renderScheduleGrid() {
+    const grid = document.getElementById('schedule-grid');
+    grid.innerHTML = '';
+    DAYS.forEach(day => {
+      const col = document.createElement('div');
+      col.className = 'day-col';
+
+      const headerBtn = document.createElement('button');
+      headerBtn.type = 'button';
+      headerBtn.className = 'day-header';
+      headerBtn.textContent = day;
+      headerBtn.title = `Seleziona/deseleziona tutto ${day}`;
+      headerBtn.addEventListener('click', () => {
+        const dayKeys = SLOTS.map(s => `${day}_${s.key}`);
+        const allSelected = dayKeys.every(k => selectedSlots.has(k));
+        dayKeys.forEach(k => {
+          if (allSelected) selectedSlots.delete(k);
+          else selectedSlots.add(k);
+        });
+        updateScheduleButtons();
+      });
+      col.appendChild(headerBtn);
+
+      SLOTS.forEach(slot => {
+        const key = `${day}_${slot.key}`;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'slot-btn' + (selectedSlots.has(key) ? ' selected' : '');
+        btn.dataset.slotKey = key;
+        btn.innerHTML = `<strong>${slot.label}</strong><span>${slot.time}</span>`;
+        btn.addEventListener('click', () => {
+          if (selectedSlots.has(key)) {
+            selectedSlots.delete(key);
+            btn.classList.remove('selected');
+          } else {
+            selectedSlots.add(key);
+            btn.classList.add('selected');
+          }
+        });
+        col.appendChild(btn);
+      });
+
+      grid.appendChild(col);
+    });
+  }
+
+  function updateScheduleButtons() {
+    document.querySelectorAll('.slot-btn').forEach(btn => {
+      const k = btn.dataset.slotKey;
+      btn.classList.toggle('selected', selectedSlots.has(k));
+    });
+  }
+
+  function updateCounters() {
+    document.getElementById('tab-archive-count').textContent = String(records.length);
+  }
+
+  // --- Signature Canvas (Pointer Events + DPI scaling) ---
+  function initSignatureCanvas() {
+    signCanvas = document.getElementById('signature-canvas');
+    signCtx = signCanvas.getContext('2d');
+    resizeSignatureCanvas(false);
+
+    signCanvas.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      signCanvas.setPointerCapture(e.pointerId);
+      isDrawing = true;
+      const pos = getCanvasPoint(e);
+      signCtx.beginPath();
+      signCtx.moveTo(pos.x, pos.y);
+    });
+
+    signCanvas.addEventListener('pointermove', (e) => {
+      if (!isDrawing) return;
+      e.preventDefault();
+      const pos = getCanvasPoint(e);
+      signCtx.lineTo(pos.x, pos.y);
+      signCtx.stroke();
+      if (!hasSignature) {
+        hasSignature = true;
+        document.getElementById('signature-status').textContent = 'Firma acquisita';
+      }
+    });
+
+    const endStroke = (e) => {
+      if (!isDrawing) return;
+      isDrawing = false;
+      try { signCanvas.releasePointerCapture(e.pointerId); } catch (_) {}
+      signCtx.closePath();
+    };
+
+    signCanvas.addEventListener('pointerup', endStroke);
+    signCanvas.addEventListener('pointercancel', endStroke);
+    window.addEventListener('resize', () => resizeSignatureCanvas(true));
+  }
+
+  function getCanvasPoint(e) {
+    const rect = signCanvas.getBoundingClientRect();
+    return {
+      x: e.clientX - rect.left,
+      y: e.clientY - rect.top
+    };
+  }
+
+  function resizeSignatureCanvas(preserve) {
+    if (!signCanvas) return;
+    let snapshot = null;
+    if (preserve && hasSignature) {
+      snapshot = signCanvas.toDataURL('image/png');
+    } else if (loadedSignatureDataUrl) {
+      snapshot = loadedSignatureDataUrl;
+    }
+
+    const rect = signCanvas.getBoundingClientRect();
+    const cssWidth = rect.width || 600;
+    const cssHeight = 180;
+    const dpr = Math.max(window.devicePixelRatio || 1, 1);
+
+    signCanvas.width = Math.round(cssWidth * dpr);
+    signCanvas.height = Math.round(cssHeight * dpr);
+    signCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    signCtx.lineCap = 'round';
+    signCtx.lineJoin = 'round';
+    signCtx.lineWidth = 2.2;
+    signCtx.strokeStyle = '#0f172a';
+
+    if (snapshot) {
+      const img = new Image();
+      img.onload = () => {
+        signCtx.drawImage(img, 0, 0, cssWidth, cssHeight);
+      };
+      img.src = snapshot;
+    }
+  }
+
+  function clearSignature() {
+    if (!signCanvas || !signCtx) return;
+    const rect = signCanvas.getBoundingClientRect();
+    signCtx.clearRect(0, 0, rect.width || signCanvas.width, 180);
+    hasSignature = false;
+    loadedSignatureDataUrl = null;
+    document.getElementById('signature-status').textContent = 'Nessuna firma acquisita';
+  }
+
+  function loadSignatureDataUrl(dataUrl) {
+    clearSignature();
+    if (!dataUrl) return;
+    loadedSignatureDataUrl = dataUrl;
+    hasSignature = true;
+    document.getElementById('signature-status').textContent = 'Firma caricata';
+    const rect = signCanvas.getBoundingClientRect();
+    const img = new Image();
+    img.onload = () => {
+      signCtx.drawImage(img, 0, 0, rect.width || 600, 180);
+    };
+    img.src = dataUrl;
+  }
+
+  // --- Form Collect / Validate / Save ---
+  function resetForm() {
+    document.getElementById('contact-form').reset();
+    document.querySelector('input[name="titolo"][value="Dott."]').checked = true;
+    document.getElementById('f-postazione').value = config.postazione_default || '';
+    selectedProducts.clear();
+    selectedSlots.clear();
+    renderProductChips();
+    updateScheduleButtons();
+    clearSignature();
+    clearDraftFromLocalStorage();
+    editingRecordId = null;
+    editingOriginalTimestamp = null;
+    document.getElementById('edit-mode-banner').classList.add('hidden');
+    document.querySelectorAll('.invalid').forEach(el => el.classList.remove('invalid'));
+  }
+
+  function validateForm() {
+    const nome = document.getElementById('f-nome');
+    const cognome = document.getElementById('f-cognome');
+    const privacy = document.getElementById('f-privacy');
+    const privacyBox = privacy.closest('.privacy-box');
+
+    [nome, cognome, privacyBox].forEach(el => { if (el) el.classList.remove('invalid'); });
+
+    const missing = [];
+    let firstInvalid = null;
+
+    if (!nome.value.trim()) {
+      nome.classList.add('invalid');
+      missing.push('Nome');
+      if (!firstInvalid) firstInvalid = nome;
+    }
+    if (!cognome.value.trim()) {
+      cognome.classList.add('invalid');
+      missing.push('Cognome');
+      if (!firstInvalid) firstInvalid = cognome;
+    }
+    if (!privacy.checked) {
+      if (privacyBox) privacyBox.classList.add('invalid');
+      missing.push('Accettazione Informativa Privacy GDPR');
+      if (!firstInvalid) firstInvalid = privacy;
+    }
+
+    if (missing.length > 0) {
+      showToast(`Campi obbligatori mancanti: ${missing.join(', ')}.`, 'error');
+      if (firstInvalid) firstInvalid.focus();
+      return false;
+    }
+    return true;
+  }
+
+  function collectFormRecord() {
+    const titolo = document.querySelector('input[name="titolo"]:checked')?.value || 'Dott.';
+    const firmaData = hasSignature ? signCanvas.toDataURL('image/png') : null;
+    return {
+      id: editingRecordId || uuidV4(),
+      titolo: titolo,
+      nome: document.getElementById('f-nome').value.trim(),
+      cognome: document.getElementById('f-cognome').value.trim(),
+      ospedale: document.getElementById('f-ospedale').value.trim(),
+      specializzazione: document.getElementById('f-specializzazione').value.trim(),
+      citta: document.getElementById('f-citta').value.trim(),
+      cellulare: document.getElementById('f-cellulare').value.trim(),
+      email: document.getElementById('f-email').value.trim(),
+      prodotti_interesse: Array.from(selectedProducts),
+      orari_contatto: Array.from(selectedSlots),
+      note: document.getElementById('f-note').value.trim(),
+      postazione: document.getElementById('f-postazione').value.trim() || config.postazione_default || '',
+      privacy_accettata: document.getElementById('f-privacy').checked,
+      data_ora_inserimento: editingOriginalTimestamp || formatDateTime(new Date()),
+      firma_base64: firmaData,
+      evento_nome: config.evento_nome || '',
+      evento_luogo: config.evento_luogo || ''
+    };
+  }
+
+  async function saveContact(andPrint = false) {
+    if (!validateForm()) return;
+    const rec = collectFormRecord();
+    try {
+      const idx = records.findIndex(r => r.id === rec.id);
+      if (idx >= 0) {
+        records[idx] = rec;
+      } else {
+        records.unshift(rec);
+      }
+      if (fileHandle) {
+        await syncToConnectedFile();
+        showToast(editingRecordId ? 'Contatto aggiornato e salvato su file!' : 'Contatto salvato su file!', 'success');
+      } else {
+        markUnsaved(1);
+        showToast(
+          (editingRecordId ? 'Contatto aggiornato in sessione! ' : 'Contatto acquisito in sessione! ') +
+          'Ricorda di salvare il file JSON a fine lavoro o i dati andranno persi.',
+          'warning'
+        );
+      }
+      updateCounters();
+      renderArchive();
+      resetForm();
+      if (andPrint) {
+        printRecordA4(rec);
+      }
+    } catch (e) {
+      showToast('Errore durante il salvataggio: ' + e.message, 'error');
+    }
+  }
+
+  function loadRecordIntoForm(rec) {
+    editingRecordId = rec.id;
+    editingOriginalTimestamp = rec.data_ora_inserimento;
+    document.querySelector(`input[name="titolo"][value="${rec.titolo === 'Dott.ssa' ? 'Dott.ssa' : 'Dott.'}"]`).checked = true;
+    document.getElementById('f-nome').value = rec.nome || '';
+    document.getElementById('f-cognome').value = rec.cognome || '';
+    document.getElementById('f-ospedale').value = rec.ospedale || '';
+    document.getElementById('f-specializzazione').value = rec.specializzazione || '';
+    document.getElementById('f-citta').value = rec.citta || '';
+    document.getElementById('f-cellulare').value = rec.cellulare || '';
+    document.getElementById('f-email').value = rec.email || '';
+    document.getElementById('f-postazione').value = rec.postazione || '';
+    document.getElementById('f-note').value = rec.note || '';
+    document.getElementById('f-privacy').checked = Boolean(rec.privacy_accettata);
+
+    selectedProducts = new Set(rec.prodotti_interesse || []);
+    selectedSlots = new Set(rec.orari_contatto || []);
+    renderProductChips();
+    updateScheduleButtons();
+
+    document.getElementById('edit-mode-text').textContent = `Modifica di: ${rec.titolo} ${rec.nome} ${rec.cognome}`;
+    document.getElementById('edit-mode-banner').classList.remove('hidden');
+
+    switchTab('form');
+    setTimeout(() => {
+      resizeSignatureCanvas(false);
+      loadSignatureDataUrl(rec.firma_base64);
+    }, 40);
+  }
+
+  // --- Archive ---
+  function renderArchive() {
+    const query = (document.getElementById('archive-search-input').value || '').trim().toLowerCase();
+    const listEl = document.getElementById('archive-list');
+    const statsEl = document.getElementById('archive-stats');
+
+    const filtered = records.filter(r => {
+      if (!query) return true;
+      const haystack = [
+        r.titolo, r.nome, r.cognome, r.ospedale, r.specializzazione,
+        r.citta, r.cellulare, r.email, r.postazione, r.note,
+        (r.prodotti_interesse || []).join(' ')
+      ].join(' ').toLowerCase();
+      return haystack.includes(query);
+    });
+
+    statsEl.textContent = query
+      ? `${filtered.length} di ${records.length} contatti`
+      : `${records.length} contatti totali`;
+
+    if (filtered.length === 0) {
+      listEl.innerHTML = `<div class="empty-state">Nessun contatto trovato${query ? ' per la ricerca inserita' : ''}.</div>`;
+      return;
+    }
+
+    listEl.innerHTML = '';
+    filtered.forEach(rec => {
+      const card = document.createElement('div');
+      card.className = 'contact-card';
+
+      const main = document.createElement('div');
+      main.className = 'contact-main';
+      const fullName = `${rec.titolo || ''} ${rec.nome || ''} ${rec.cognome || ''}`.trim();
+      const metaParts = [rec.specializzazione, rec.ospedale, rec.citta].filter(Boolean);
+      const contactParts = [rec.cellulare, rec.email].filter(Boolean);
+
+      main.innerHTML = `
+        <h3 class="contact-name">${escapeHtml(fullName)}</h3>
+        <div class="contact-meta">${escapeHtml(metaParts.join(' · ') || 'Nessuna struttura indicata')}</div>
+        <div class="contact-meta">${escapeHtml(contactParts.join(' · ') || 'Nessun recapito')} · <span>Postazione: ${escapeHtml(rec.postazione || '-')}</span> · <span>${escapeHtml(rec.data_ora_inserimento || '')}</span></div>
+      `;
+
+      const tags = document.createElement('div');
+      tags.className = 'contact-tags';
+      (rec.prodotti_interesse || []).forEach(p => {
+        const t = document.createElement('span');
+        t.className = 'mini-tag';
+        t.textContent = p;
+        tags.appendChild(t);
+      });
+      if (rec.orari_contatto && rec.orari_contatto.length > 0) {
+        const s = document.createElement('span');
+        s.className = 'mini-tag gray';
+        s.textContent = `${rec.orari_contatto.length} fasce orarie`;
+        tags.appendChild(s);
+      }
+      if (rec.firma_base64) {
+        const f = document.createElement('span');
+        f.className = 'mini-tag gray';
+        f.textContent = '✍️ Firmato';
+        tags.appendChild(f);
+      }
+      main.appendChild(tags);
+
+      const actions = document.createElement('div');
+      actions.className = 'contact-actions';
+
+      const btnEdit = document.createElement('button');
+      btnEdit.type = 'button';
+      btnEdit.className = 'btn btn-sm btn-outline';
+      btnEdit.textContent = '✏️ Modifica';
+      btnEdit.addEventListener('click', () => loadRecordIntoForm(rec));
+
+      const btnPrint = document.createElement('button');
+      btnPrint.type = 'button';
+      btnPrint.className = 'btn btn-sm btn-outline';
+      btnPrint.textContent = '🖨️ Stampa A4';
+      btnPrint.addEventListener('click', () => printRecordA4(rec));
+
+      const btnDel = document.createElement('button');
+      btnDel.type = 'button';
+      btnDel.className = 'btn btn-sm btn-danger';
+      btnDel.textContent = '🗑️ Elimina';
+      btnDel.addEventListener('click', async () => {
+        if (!confirm(`Eliminare definitivamente il contatto ${fullName}?`)) return;
+        records = records.filter(x => x.id !== rec.id);
+        if (fileHandle) {
+          await syncToConnectedFile();
+        } else if (records.length === 0) {
+          markAllSaved();
+        } else {
+          updateUnsavedUI();
+        }
+        updateCounters();
+        renderArchive();
+        showToast('Contatto eliminato', 'info');
+      });
+
+      actions.append(btnEdit, btnPrint, btnDel);
+      card.append(main, actions);
+      listEl.appendChild(card);
+    });
+  }
+
+  // --- Universal Import / Export ---
+  async function handleFilesImport(fileList) {
+    if (!fileList || fileList.length === 0) return;
+    let totalAdded = 0;
+    for (const file of fileList) {
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        const list = Array.isArray(parsed) ? parsed : (parsed.records || []);
+        totalAdded += await mergeRecords(list);
+      } catch (e) {
+        showToast(`Errore lettura ${file.name}: ${e.message}`, 'error');
+      }
+    }
+    await syncToConnectedFile();
+    if (!fileHandle && totalAdded > 0) {
+      markUnsaved(totalAdded);
+    }
+    updateCounters();
+    renderArchive();
+    showToast(`Importazione completata: ${totalAdded} nuovi contatti aggiunti`, 'success');
+  }
+
+  async function exportOrShareJson() {
+    if (records.length === 0) {
+      showToast('Nessun contatto da salvare su file.', 'warning');
+      return;
+    }
+    const payloadStr = JSON.stringify(buildExportPayload(), null, 2);
+    const filename = `Prendi_Info_${sanitizeFilename(config.evento_nome)}_${formatDateTime(new Date()).slice(0, 10)}.json`;
+    const blob = new Blob([payloadStr], { type: 'application/json' });
+
+    if (typeof File === 'function' && typeof navigator.canShare === 'function') {
+      try {
+        const file = new File([blob], filename, { type: 'application/json' });
+        if (navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            title: `Export Contatti - ${config.evento_nome}`,
+            files: [file]
+          });
+          markAllSaved();
+          showToast('File JSON salvato/condiviso! Tutti i contatti sono al sicuro.', 'success');
+          return;
+        }
+      } catch (e) {
+        if (e.name === 'AbortError') return;
+      }
+    }
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    markAllSaved();
+    showToast(`File ${filename} salvato (${records.length} contatti)`, 'success');
+  }
+
+  // --- Settings & Self-Cloning HTML ---
+  function fillSettingsForm() {
+    document.getElementById('s-evento-nome').value = config.evento_nome || '';
+    document.getElementById('s-evento-luogo').value = config.evento_luogo || '';
+    document.getElementById('s-data-inizio').value = config.evento_data_inizio || '';
+    document.getElementById('s-data-fine').value = config.evento_data_fine || '';
+    document.getElementById('s-postazione-default').value = config.postazione_default || '';
+    document.getElementById('s-prodotti').value = (config.prodotti || []).join(', ');
+    document.getElementById('s-titolare-privacy').value = config.titolare_privacy || '';
+    document.getElementById('s-testo-privacy').value = config.testo_privacy || DEFAULT_PRIVACY_TEXT;
+    document.getElementById('settings-logo-preview').innerHTML = renderLogoHtml(pendingLogoBase64);
+  }
+
+  function readSettingsFromForm() {
+    const rawProds = document.getElementById('s-prodotti').value
+      .split(',')
+      .map(s => s.trim())
+      .filter(Boolean);
+    const prods = rawProds.length > 0 ? rawProds : ['Cardiologia', 'Oncologia', 'Neurologia', 'Medicina Generale', 'Gastroenterologia'];
+    const evNome = document.getElementById('s-evento-nome').value.trim() || 'Congresso Medico';
+    const evInizio = document.getElementById('s-data-inizio').value;
+    const evFine = document.getElementById('s-data-fine').value;
+    const evLuogo = document.getElementById('s-evento-luogo').value.trim();
+    const testoPriv = document.getElementById('s-testo-privacy').value.trim() || DEFAULT_PRIVACY_TEXT;
+
+    return {
+      evento: {
+        nome: evNome,
+        data_inizio: evInizio,
+        data_fine: evFine,
+        luogo: evLuogo
+      },
+      evento_nome: evNome,
+      evento_data_inizio: evInizio,
+      evento_data_fine: evFine,
+      evento_luogo: evLuogo,
+      postazione_default: document.getElementById('s-postazione-default').value.trim() || 'Stand 1',
+      prodotti_interesse: prods,
+      prodotti: prods,
+      titolare_privacy: document.getElementById('s-titolare-privacy').value.trim(),
+      informativa_privacy: testoPriv,
+      testo_privacy: testoPriv,
+      logo_base64: pendingLogoBase64 || ''
+    };
+  }
+
+  function handleLogoUpload(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        const maxW = 400;
+        const maxH = 160;
+        let w = img.width;
+        let h = img.height;
+        const ratio = Math.min(maxW / w, maxH / h, 1);
+        w = Math.round(w * ratio);
+        h = Math.round(h * ratio);
+
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        const ctx = c.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        pendingLogoBase64 = c.toDataURL('image/png');
+        document.getElementById('settings-logo-preview').innerHTML = renderLogoHtml(pendingLogoBase64);
+        showToast('Logo caricato. Ricorda di salvare le impostazioni.', 'info');
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function exportPreconfiguredHtml() {
+    const currentCfg = readSettingsFromForm();
+    config = currentCfg;
+    saveConfigToLocalStorage();
+    applyConfigToUI();
+
+    const docClone = document.documentElement.cloneNode(true);
+    // Pulizia di eventuali nodi runtime nella copia clonata
+    const cfgScript = docClone.querySelector('#embedded-config');
+    if (cfgScript) {
+      cfgScript.textContent = '\n' + JSON.stringify(currentCfg, null, 2) + '\n';
+    }
+    const archiveList = docClone.querySelector('#archive-list');
+    if (archiveList) archiveList.innerHTML = '';
+    const archiveCount = docClone.querySelector('#tab-archive-count');
+    if (archiveCount) archiveCount.textContent = '0';
+    const printArea = docClone.querySelector('#print-area');
+    if (printArea) printArea.innerHTML = '';
+    const toastArea = docClone.querySelector('#toast-container');
+    if (toastArea) toastArea.innerHTML = '';
+
+    // Ripristina tab iniziale attiva sul form
+    docClone.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === 'form'));
+    docClone.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== 'tab-form'));
+
+    const htmlOut = '<!DOCTYPE html>\n' + docClone.outerHTML;
+    const filename = `Prendi_Info_${sanitizeFilename(currentCfg.evento_nome)}.html`;
+    const blob = new Blob([htmlOut], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast(`File "${filename}" esportato con configurazione incorporata!`, 'success');
+  }
+
+  // --- Stampa A4 Nativa ---
+  function buildPrintHtml(rec) {
+    const isBlank = !rec;
+    const data = rec || {};
+    const selectedProdSet = new Set(data.prodotti_interesse || []);
+    const selectedSlotSet = new Set(data.orari_contatto || []);
+
+    const dateRange = [config.evento_data_inizio, config.evento_data_fine].filter(Boolean).join(' → ');
+    const eventMeta = [config.evento_luogo, dateRange].filter(Boolean).join(' · ');
+
+    const prodottiHtml = (config.prodotti || []).map(p => {
+      const checked = !isBlank && selectedProdSet.has(p);
+      return `<span class="p-prod-item ${checked ? 'checked' : ''}">${checked ? '☑' : '☐'} ${escapeHtml(p)}</span>`;
+    }).join('');
+
+    const scheduleRows = SLOTS.map(slot => {
+      const cells = DAYS.map(day => {
+        const key = `${day}_${slot.key}`;
+        const active = !isBlank && selectedSlotSet.has(key);
+        return `<td class="${active ? 'p-selected' : ''}">${active ? '✓' : ''}</td>`;
+      }).join('');
+      return `<tr><th style="text-align:left;">${escapeHtml(slot.label)}<br><small style="font-weight:400;">${escapeHtml(slot.time)}</small></th>${cells}</tr>`;
+    }).join('');
+
+    const firmaHtml = (!isBlank && data.firma_base64)
+      ? `<img src="${data.firma_base64}" alt="Firma Medico">`
+      : `<span style="color:#94a3b8;font-size:8pt;">Firma del Medico</span>`;
+
+    const fullPrivacy = `${config.titolare_privacy ? 'Titolare: ' + config.titolare_privacy + '. ' : ''}${config.testo_privacy || DEFAULT_PRIVACY_TEXT}`;
+
+    return `
+      <div class="p-header">
+        <div class="p-logo">${renderLogoHtml(config.logo_base64)}</div>
+        <div class="p-event-info">
+          <h2>${escapeHtml(config.evento_nome || 'Scheda Contatto Medico')}</h2>
+          <div>${escapeHtml(eventMeta)}</div>
+          <div>Postazione: <strong>${escapeHtml(isBlank ? (config.postazione_default || '________') : (data.postazione || '-'))}</strong>${!isBlank && data.data_ora_inserimento ? ' · Data: ' + escapeHtml(data.data_ora_inserimento) : ''}</div>
+        </div>
+      </div>
+
+      <div class="p-section">
+        <div class="p-section-title">Dati Anagrafici e Professionali</div>
+        <div class="p-grid">
+          <div class="p-field"><div class="p-field-label">Titolo</div><div class="p-field-val">${isBlank ? '☐ Dott.   ☐ Dott.ssa' : escapeHtml(data.titolo || '')}</div></div>
+          <div class="p-field"><div class="p-field-label">Nome e Cognome</div><div class="p-field-val">${isBlank ? '' : escapeHtml(((data.nome || '') + ' ' + (data.cognome || '')).trim())}</div></div>
+          <div class="p-field"><div class="p-field-label">Ospedale / Struttura</div><div class="p-field-val">${isBlank ? '' : escapeHtml(data.ospedale || '')}</div></div>
+          <div class="p-field"><div class="p-field-label">Specializzazione</div><div class="p-field-val">${isBlank ? '' : escapeHtml(data.specializzazione || '')}</div></div>
+          <div class="p-field"><div class="p-field-label">Città</div><div class="p-field-val">${isBlank ? '' : escapeHtml(data.citta || '')}</div></div>
+          <div class="p-field"><div class="p-field-label">Cellulare</div><div class="p-field-val">${isBlank ? '' : escapeHtml(data.cellulare || '')}</div></div>
+          <div class="p-field" style="grid-column:span 2;"><div class="p-field-label">Email</div><div class="p-field-val">${isBlank ? '' : escapeHtml(data.email || '')}</div></div>
+        </div>
+      </div>
+
+      <div class="p-section">
+        <div class="p-section-title">Prodotti / Aree di Interesse</div>
+        <div class="p-products">${prodottiHtml}</div>
+      </div>
+
+      <div class="p-section">
+        <div class="p-section-title">Preferenze Orari di Contatto</div>
+        <table class="p-table">
+          <thead>
+            <tr>
+              <th>Fascia Oraria</th>
+              ${DAYS.map(d => `<th>${escapeHtml(d.slice(0, 3))}</th>`).join('')}
+            </tr>
+          </thead>
+          <tbody>${scheduleRows}</tbody>
+        </table>
+      </div>
+
+      <div class="p-section">
+        <div class="p-section-title">Note</div>
+        <div style="min-height:28px;font-size:8.5pt;">${isBlank ? '' : escapeHtml(data.note || '-')}</div>
+      </div>
+
+      <div class="p-section">
+        <div class="p-section-title">Informativa Privacy GDPR &amp; Firma</div>
+        <div class="p-privacy">${escapeHtml(fullPrivacy)}</div>
+        <div class="p-sign-row">
+          <div style="font-size:8.5pt;font-weight:700;">
+            ${isBlank ? '☐' : (data.privacy_accettata ? '☑' : '☐')} Consenso al trattamento dei dati personali accettato
+            <div style="margin-top:12px;font-weight:400;">Data: ${isBlank ? '____ / ____ / ________' : escapeHtml((data.data_ora_inserimento || '').slice(0, 10))}</div>
+          </div>
+          <div class="p-sign-box">${firmaHtml}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  function printBlankFormA4() {
+    document.getElementById('print-area').innerHTML = buildPrintHtml(null);
+    window.print();
+  }
+
+  function printRecordA4(rec) {
+    document.getElementById('print-area').innerHTML = buildPrintHtml(rec);
+    window.print();
+  }
+
+  // --- Tabs ---
+  function switchTab(tabName) {
+    document.querySelectorAll('.tab-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.tab === tabName);
+    });
+    document.querySelectorAll('.tab-panel').forEach(p => {
+      p.classList.toggle('hidden', p.id !== `tab-${tabName}`);
+    });
+    if (tabName === 'form') {
+      setTimeout(() => resizeSignatureCanvas(true), 30);
+    } else if (tabName === 'archive') {
+      renderArchive();
+    }
+  }
+
+  // --- Event Listeners & Init ---
+  function bindEvents() {
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById('btn-sched-all').addEventListener('click', () => {
+      DAYS.forEach(d => SLOTS.forEach(s => selectedSlots.add(`${d}_${s.key}`)));
+      updateScheduleButtons();
+      saveDraftToLocalStorage();
+    });
+
+    document.getElementById('btn-sched-clear').addEventListener('click', () => {
+      selectedSlots.clear();
+      updateScheduleButtons();
+      saveDraftToLocalStorage();
+    });
+
+    document.getElementById('btn-clear-signature').addEventListener('click', () => {
+      clearSignature();
+      saveDraftToLocalStorage();
+    });
+    document.getElementById('btn-reset-form').addEventListener('click', resetForm);
+    document.getElementById('btn-cancel-edit').addEventListener('click', resetForm);
+
+    const contactForm = document.getElementById('contact-form');
+    contactForm.addEventListener('input', saveDraftToLocalStorage);
+    contactForm.addEventListener('change', saveDraftToLocalStorage);
+    document.getElementById('products-chips').addEventListener('click', () => setTimeout(saveDraftToLocalStorage, 0));
+    document.getElementById('schedule-grid').addEventListener('click', () => setTimeout(saveDraftToLocalStorage, 0));
+    document.getElementById('signature-canvas').addEventListener('pointerup', () => setTimeout(saveDraftToLocalStorage, 0));
+
+    contactForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      saveContact(false);
+    });
+
+    document.getElementById('btn-save-and-print').addEventListener('click', () => saveContact(true));
+    document.getElementById('btn-print-blank-top').addEventListener('click', printBlankFormA4);
+
+    // Privacy modal
+    const modal = document.getElementById('privacy-modal');
+    document.getElementById('btn-open-privacy-modal').addEventListener('click', () => modal.classList.add('open'));
+    document.getElementById('btn-close-privacy-modal').addEventListener('click', () => modal.classList.remove('open'));
+    document.getElementById('btn-accept-privacy-modal').addEventListener('click', () => modal.classList.remove('open'));
+    modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
+
+    // Archive search
+    document.getElementById('archive-search-input').addEventListener('input', renderArchive);
+
+    // Import / Export universal
+    const fileInput = document.getElementById('input-import-json');
+    document.getElementById('btn-import-json').addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', (e) => {
+      handleFilesImport(e.target.files);
+      fileInput.value = '';
+    });
+    document.getElementById('btn-export-json').addEventListener('click', exportOrShareJson);
+    document.getElementById('btn-unsaved-save').addEventListener('click', exportOrShareJson);
+
+    window.addEventListener('beforeunload', (e) => {
+      if (unsavedCount > 0 && !fileHandle) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
+
+    // File System Access API
+    document.getElementById('btn-fs-open').addEventListener('click', connectExistingFile);
+    document.getElementById('btn-fs-create').addEventListener('click', createNewSyncFile);
+    document.getElementById('btn-fs-dismiss').addEventListener('click', () => {
+      safeStorageSet(FS_DISMISSED_KEY, '1');
+      document.getElementById('fs-banner').classList.add('hidden');
+    });
+    document.getElementById('btn-header-sync').addEventListener('click', () => {
+      if (fileHandle) {
+        if (confirm(`File collegato: "${fileHandle.name}". Vuoi scollegarlo o cambiarlo?`)) {
+          connectExistingFile();
+        }
+      } else {
+        connectExistingFile();
+      }
+    });
+
+    // Settings
+    document.getElementById('s-logo-file').addEventListener('change', (e) => {
+      if (e.target.files && e.target.files[0]) {
+        handleLogoUpload(e.target.files[0]);
+      }
+    });
+    document.getElementById('btn-remove-logo').addEventListener('click', () => {
+      pendingLogoBase64 = '';
+      document.getElementById('s-logo-file').value = '';
+      document.getElementById('settings-logo-preview').innerHTML = renderLogoHtml('');
+      showToast('Logo rimosso (verrà usato il logo SVG di default)', 'info');
+    });
+    document.getElementById('btn-restore-privacy').addEventListener('click', () => {
+      document.getElementById('s-testo-privacy').value = DEFAULT_PRIVACY_TEXT;
+      showToast('Testo privacy ripristinato al valore predefinito', 'info');
+    });
+    document.getElementById('btn-save-settings').addEventListener('click', () => {
+      config = readSettingsFromForm();
+      saveConfigToLocalStorage();
+      applyConfigToUI();
+      showToast('Impostazioni salvate con successo!', 'success');
+    });
+    document.getElementById('btn-export-html').addEventListener('click', exportPreconfiguredHtml);
+  }
+
+  async function init() {
+    loadConfig();
+    renderScheduleGrid();
+    applyConfigToUI();
+    initSignatureCanvas();
+    loadDraftFromLocalStorage();
+    bindEvents();
+    updateSyncUI();
+    updateCounters();
+    renderArchive();
+    updateUnsavedUI();
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+})();
+</script>
+</body>
+</html>
